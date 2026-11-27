@@ -15,7 +15,7 @@ These parties interact as follows.
     \item $\Client$ issues a query $\Query$ to $\Server$. The latter executes $\Query$ on $\Database$, and additionally generates a cryptographic proof $\Proof_\Query$ certifying that the query result is correct with respect to the committed database $\DatabaseCM$.
     \item $\Server$ sends both $\QueryResult$ and $\Proof_\Query$ to $\Client$, who verifies the proof $\Proof_\Query$ to confirm that $\QueryResult$ is indeed the correct query result.
 \end{enumerate}
-The preprocessing of \cref{sec:preprocessing} lives entirely in the first step: the fingerprint and rank columns are computed and committed by $\DataOwner$ together with the data, before it goes offline.
+Our preprocessing lives entirely in the first step: the fingerprint and rank columns are computed and committed by $\DataOwner$ together with the data, before it goes offline.
 
 \parhead{Definition of verifiable databases}
 Formally, a verifiable database system is a commit-carrying SNARK (cc-SNARK)~\cite{CampanelliFQ19} for the relation $\Relation{\SQL}$ whose explicit instance is a query $\Query$ with a claimed result $\QueryResult$, whose implicit, committed instance is the database $\Database$, and which holds iff $\QueryResult \in \ResultSet_\Query(\Database)$, the set of valid results of $\Query$ on $\Database$ under SQL semantics. \Cref{sec:more-background} recalls the formal definition and the cc-SNARK algorithms specialized to this relation.
@@ -29,7 +29,7 @@ We now describe how $\truthtable$ realizes the commitment, prover, and verifier 
 $\truthtable$ commits to the \emph{arithmetization} of each SQL table, its encoding as a tuple of multilinear polynomials (\cref{sec:general-approach}), via a polynomial commitment scheme~\cite{KateZG10}.
 Each column is represented as a separate polynomial, so the size of a table commitment, and the cost of producing it, is the number of columns times that of a single column.
 The encoding is designed so that efficient protocols can check that SQL operators were correctly applied to the encoded tables.
-\Cref{sec:our_techniques} presents our extension of it to string columns, which adds the auxiliary polynomials that the rest of the paper operates on; the extra commitments are produced at this step.
+Our extension of it to string columns adds the auxiliary polynomials that the rest of the paper operates on; the extra commitments are produced at this step.
 
 \parhead{Prover and verifier}
 To check that a claimed instance $(\Query, \QueryResult)$ is valid for a committed database $\Database$, i.e.\ $((\Query, \QueryResult), \Database) \in \Relation{\SQL}$, $\truthtable$'s prover and verifier proceed in three steps.
@@ -67,7 +67,7 @@ Then, for each node $\nu$ of the plan, the prover and verifier engage in a sub-P
 Finally, the prover and verifier engage in a \emph{result check} to verify that the root oracle opens to the purported query result $\QueryResult$.
 Each node-specific sub-PIOP proves membership in a ``node relation'' that restricts $\Relation{\QP}$ to the operation of that node; for a filter with predicate $p$, for instance, the relation requires that every row of $\TableOut$ appears in $\TableIn$, that every row of $\TableOut$ satisfies $p$, and that every row of $\TableIn$ absent from $\TableOut$ fails $p$.
 The strategy is complete and sound as long as the per-node checks are, which $\truthtable$ proves formally.
-Our operator protocols for pattern matching (\cref{sec:piop-for-pattern-matching}) and ordering (\cref{sec:lex-order}) are exactly such node sub-PIOPs, for the filter and sort nodes whose predicates and keys involve string columns, and the consistency checks of \cref{sec:string-toolbox} accompany every node whose output carries a string column.
+Our operator protocols for pattern matching and ordering are exactly such node sub-PIOPs, for the filter and sort nodes whose predicates and keys involve string columns, and the string consistency checks accompany every node whose output carries a string column.
 
 \subsection{Arithmetization}
 \label{sec:general-approach}
@@ -77,10 +77,10 @@ Throughout, tables and columns are encoded as multilinear polynomials over the B
 A concrete table or column is written plainly as $\Table$ or $\col$, and its \emph{arithmetized} polynomial form carries a hat, $\hat{\Table}$ or $\hat{\col}$. A concrete object is indexed by integers in square brackets, as in $\col[i]$ or $\Table.\key[i]$ for $i \in [|\Table|]$, whereas its arithmetization is evaluated at hypercube points in parentheses, as in $\hat{\Table}.\key(x)$ for $x \in \BoolHCube{\mu}$.
 
 \parhead{Representing table data as field elements}
-$\truthtable$ maps each column into $\F$ according to its declared type; for all non-string types we follow its encodings~\cite{cryptoeprint:2026/1260}, and the encoding of strings is the subject of \cref{sec:string-arith}.
+$\truthtable$ maps each column into $\F$ according to its declared type; for all non-string types we follow its encodings~\cite{cryptoeprint:2026/1260}, and the encoding of strings is presented later in the paper.
 
 \parhead{Columns}
-A column $\col$ of $n$ entries lives in $\BoolHCube{\mu}$ for any $\mu \ge \lceil \log_2 n \rceil$, and its arithmetization splits into two multilinear polynomials, $\hat{\col} := (\hat{\col}.\act,\, \hat{\col}.\data)$. The \emph{activator} $\hat{\col}.\act \colon \F^{\mu} \to \{0,1\}$ flags the $n$ \emph{active} indices---those carrying real rows rather than padding---while the \emph{data} polynomial $\hat{\col}.\data \colon \F^{\mu} \to \F$ holds the entries at those indices. Where the column is clear from context, we abbreviate the two to $\act$ and $\data$. Each is the multilinear extension (\cref{sec:prelims}) of the corresponding concrete vector, $\hat{\col}.\act = \MLE{\act}$ and $\hat{\col}.\data = \MLE{\data}$. Throughout, a tilde thus denotes the multilinear extension of a single vector, and a hat the arithmetization of a composite object, i.e.\ the tuple of the multilinear extensions of its parts: a column together with its activator, a table, or the string column of \cref{sec:string-arith}.
+A column $\col$ of $n$ entries lives in $\BoolHCube{\mu}$ for any $\mu \ge \lceil \log_2 n \rceil$, and its arithmetization splits into two multilinear polynomials, $\hat{\col} := (\hat{\col}.\act,\, \hat{\col}.\data)$. The \emph{activator} $\hat{\col}.\act \colon \F^{\mu} \to \{0,1\}$ flags the $n$ \emph{active} indices---those carrying real rows rather than padding---while the \emph{data} polynomial $\hat{\col}.\data \colon \F^{\mu} \to \F$ holds the entries at those indices. Where the column is clear from context, we abbreviate the two to $\act$ and $\data$. Each is the multilinear extension (\cref{sec:prelims}) of the corresponding concrete vector, $\hat{\col}.\act = \MLE{\act}$ and $\hat{\col}.\data = \MLE{\data}$. Throughout, a tilde thus denotes the multilinear extension of a single vector, and a hat the arithmetization of a composite object, i.e.\ the tuple of the multilinear extensions of its parts: a column together with its activator, a table, or a string column.
 
 \parhead{Tables}
 A $k$-column table $\Table$ with $n$ rows arithmetizes to $\hat{\Table} := (\hat{\Table}.\act,\, [\hat{\Table}.\data_1, \dots, \hat{\Table}.\data_k])$: a single activator $\hat{\Table}.\act$, active at $n$ points of $\BoolHCube{\mu}$, shared across all $k$ data polynomials. Each active point $x$---one with $\hat{\Table}.\act(x) = 1$---then yields a row $(\hat{\Table}.\data_1(x),\dots,\hat{\Table}.\data_k(x))$ of $\Table$. A column is just the $k=1$ case, and we reuse the $\hat{\Table}.\act$, $\hat{\Table}.\data_i$ notation for tables.
