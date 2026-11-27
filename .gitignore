@@ -253,3 +253,6 @@ TSWLatexianTemp*
 # generated using vim
 *.swp
 out/*
+
+## Editor save-conflict leftovers
+*-SAVE-ERROR
